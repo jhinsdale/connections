@@ -1,0 +1,1574 @@
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connections!</title>
+  <meta name="author" content="John K. Hinsdale">
+  <meta name="description" content="Made with Connections! by John K. Hinsdale of Princeton Junction, NJ USA.">
+  <link rel="canonical" href="https://jhinsdale.github.io/connections/connections.html">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Connections!">
+  <meta property="og:title" content="Connections!">
+  <meta property="og:description" content="Made with Connections! by John K. Hinsdale of Princeton Junction, NJ USA.">
+  <meta property="og:url" content="https://jhinsdale.github.io/connections/connections.html">
+  <meta property="og:image" content="https://jhinsdale.github.io/connections/connections_1280x640.png">
+  <meta property="og:image:url" content="https://jhinsdale.github.io/connections/connections_1280x640.png">
+  <meta property="og:image:secure_url" content="https://jhinsdale.github.io/connections/connections_1280x640.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Connections! game showing a solved group and the remaining word tiles.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Connections!">
+  <meta name="twitter:description" content="Made with Connections! by John K. Hinsdale of Princeton Junction, NJ USA.">
+  <meta name="twitter:image" content="https://jhinsdale.github.io/connections/connections_1280x640.png">
+  <meta name="twitter:image:alt" content="Connections! game showing a solved group and the remaining word tiles.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20352e;
+      --muted: #57635a;
+      --paper: #fff;
+      --line: #d7d3c5;
+      --tile: #efefe6;
+      --selected: #5a594e;
+      --action-blue: #e2effa;
+      --gap: clamp(6px, 1.5vw, 12px);
+      --row-height: clamp(62px, 12vw, 78px);
+      font-family: system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button {
+      appearance: none;
+      border: 0;
+      box-shadow: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .game {
+      width: min(44rem, calc(100% - 24px));
+      margin: 0 auto;
+      padding: clamp(12px, 4vw, 32px);
+    }
+
+    header { text-align: center; }
+
+    h1 {
+      margin: 0;
+      font: 600 1.25rem/1.1 Georgia, serif;
+      letter-spacing: -.035em;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .author { margin-top: 24px; }
+
+    .author-heading, .help-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .help-button {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      background: var(--action-blue);
+      font: bold 1.15rem Georgia, serif;
+      cursor: pointer;
+    }
+
+    .game-help {
+      width: min(34rem, calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .game-help::backdrop { background: #0005; }
+    .help-content { padding: clamp(16px, 4vw, 24px); }
+    .help-heading { justify-content: space-between; }
+    .help-heading h2, .help-heading form { margin: 0; }
+    .help-content section + section { margin-top: 24px; }
+    .help-steps { padding-left: 1.5em; }
+    .help-steps li + li { margin-top: 12px; }
+    .help-content section > :last-child { margin-bottom: 0; }
+    .help-action {
+      padding: .125em .35em;
+      border-radius: 4px;
+      background: var(--action-blue);
+      white-space: nowrap;
+    }
+
+    .author-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .author-group {
+      min-width: 0;
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .author-group legend { font-weight: 700; }
+
+    .author-items {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+      font-size: .875rem;
+    }
+
+    .field input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 1rem;
+    }
+
+    .field input[aria-invalid="true"] { border-color: #a32828; }
+    .field-error { color: #a32828; }
+
+    .author-actions, .play-actions, .draft-link { margin-top: 16px; }
+    .controls.author-actions { justify-content: flex-start; }
+    .author-title { margin: 16px 0; }
+    .author-title .field { max-width: 32rem; }
+    .sharing-options { margin-top: 24px; }
+    .invite-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-bottom: 12px;
+    }
+    .invite-options label { white-space: nowrap; }
+    .share-controls { display: flex; align-items: end; gap: 8px; }
+    .share-controls .field { flex: 1; }
+
+    @media (max-width: 500px) {
+      .author-groups { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .play-area {
+      position: relative;
+      margin-top: 26px;
+    }
+
+    .play-title, .mistakes { font-size: .875rem; }
+
+    .play-title {
+      margin: 0 0 6px;
+      overflow-wrap: anywhere;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(var(--row-height), auto);
+      gap: var(--gap);
+    }
+
+    .shuffle-labels {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .shuffle-label {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      padding: 4px;
+      text-align: center;
+      opacity: 0;
+    }
+
+    .tile, .game-controls .action {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tile {
+      --tile-color-duration: 170ms;
+      position: relative;
+      padding: 4px;
+      overflow-wrap: normal;
+      border-radius: 6px;
+      background-color: var(--tile);
+      color: #121212;
+      font-size: clamp(.72rem, 2.8vw, 1.04rem);
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color var(--tile-color-duration) ease, color var(--tile-color-duration) ease;
+    }
+
+    .tile[aria-pressed="true"] {
+      z-index: 1;
+      background-color: var(--selected);
+      color: #f8f8f8;
+    }
+
+    .tile[aria-pressed="true"].wrong-guess {
+      background-color: #929292;
+    }
+
+    .tile[aria-pressed="false"].tap-feedback {
+      background-color: #f8cdd5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile { transition: none; }
+    }
+
+    :focus-visible {
+      outline: 2px solid #176aa2;
+      outline-offset: 2px;
+    }
+
+    .group {
+      grid-column: 1 / -1;
+      display: grid;
+      align-content: center;
+      gap: 4px;
+      padding: 8px 16px;
+      overflow-wrap: anywhere;
+      border-radius: 6px;
+      background: var(--group-color);
+      text-align: center;
+    }
+
+    .group h2, .group p { margin: 0; }
+    .group h2 {
+      font-size: clamp(1rem, 3.2vw, 1.25rem);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .group p {
+      font-size: clamp(.72rem, 2.6vw, .95rem);
+      font-weight: 400;
+    }
+    .yellow { --group-color: #f9df6d; }
+    .green { --group-color: #a0c35a; }
+    .blue { --group-color: #b1c3ef; }
+    .purple { --group-color: #bb80c5; }
+
+    .notice {
+      position: fixed;
+      z-index: 5;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100% - 32px);
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: #ffeb75;
+      color: #000;
+      font-size: .875rem;
+      line-height: 1.2;
+      text-align: center;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+
+    .notice.anchored {
+      bottom: auto;
+      transform: none;
+    }
+
+    .notice.board-toast {
+      position: absolute;
+      bottom: calc(100% + 2px);
+      max-width: 100%;
+      padding: 3px 10px;
+    }
+
+    .notice:empty { padding: 0; }
+
+    .game-footer {
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    .play-divider {
+      margin: 16px 0 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .credit {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: .75rem;
+      text-align: center;
+    }
+
+    .mistakes, .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mistakes {
+      margin: 0 0 15px;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #555651;
+    }
+
+    .dot.spent { visibility: hidden; }
+
+    .action {
+      min-height: 44px;
+      padding: 6px clamp(8px, 2vw, 16px);
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      background: transparent;
+      font-size: .875rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .action:disabled {
+      color: #969696;
+      cursor: default;
+    }
+
+    .game-controls .action:enabled { color: #121212; }
+
+    .game-controls .action:disabled {
+      border-color: #979797;
+      color: #8b8b8b;
+    }
+
+    #shuffle:enabled:active, #deselect:enabled:active,
+    #shuffle.tap-feedback, #deselect.tap-feedback {
+      background-color: #ddd;
+    }
+
+    #submit:enabled {
+      border-color: #121212;
+      background: #121212;
+      color: #f8f8f8;
+    }
+
+    .author-actions .action, .share-controls .action, .play-actions .action {
+      border-radius: 8px;
+      background: var(--action-blue);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <h1>Connections!</h1>
+    </header>
+
+    <section class="author" id="author-view" aria-labelledby="author-heading" hidden>
+      <div class="author-heading">
+        <h2 id="author-heading">Create Connections!</h2>
+        <button class="help-button" type="button" id="open-game-help" aria-label="Help with creating a game"
+          aria-haspopup="dialog" aria-controls="game-help" title="Help">i</button>
+      </div>
+      <div class="draft-link" id="draft-link" hidden>
+        <label class="field">
+          Draft link
+          <input id="draft-url" type="text" readonly spellcheck="false">
+        </label>
+      </div>
+      <p>Enter four themes and four items for each theme. Use each entry once.</p>
+      <form id="author-form">
+        <label class="field author-title">
+          Game title (optional)
+          <input id="author-title" type="text" maxlength="120">
+        </label>
+        <div class="author-groups" id="author-groups"></div>
+        <div class="controls author-actions">
+          <button class="action" type="submit">Preview Game</button>
+          <button class="action" type="button" id="save-draft">Share Draft</button>
+          <button class="action" type="button" id="reset-draft">Reset Game</button>
+        </div>
+      </form>
+
+      <section class="sharing-options" aria-labelledby="sharing-heading">
+        <h3 id="sharing-heading">Sharing Options</h3>
+        <div class="invite-options" role="group" aria-labelledby="invite-heading">
+          <span id="invite-heading">Invite players to:</span>
+          <label><input id="allow-edit" type="checkbox"> Edit this game</label>
+          <label><input id="allow-new-game" type="checkbox" checked> Create their own Connections!</label>
+        </div>
+        <div class="share-controls">
+          <label class="field">
+            Shareable link
+            <input id="author-share-url" type="text" placeholder="First, create a complete game above" readonly spellcheck="false">
+          </label>
+          <button class="action" id="copy-author-share" type="button" disabled>Share Game</button>
+        </div>
+      </section>
+
+      <dialog class="game-help" id="game-help" aria-labelledby="game-help-title">
+        <div class="help-content">
+          <div class="help-heading">
+            <h2 id="game-help-title">Connections! Help</h2>
+            <form method="dialog">
+              <button class="action" type="submit" autofocus>Close</button>
+            </form>
+          </div>
+          <section aria-labelledby="creating-help-title">
+            <h3 id="creating-help-title">Creating a Connections! Game</h3>
+            <ol class="help-steps">
+              <li><strong>Choose a title, if you want one.</strong> Enter an optional <strong>Game title</strong>. It appears above the tiles when the game is played.</li>
+              <li><strong>Enter four groups.</strong> Fill in <strong>Theme</strong> and <strong>Items 1 through 4</strong> for each group. For example, enter <strong>HOT ___</strong> as the theme and <strong>MESS</strong>, <strong>PANTS</strong>, <strong>ROD</strong>, and <strong>TODDY</strong> as its items. Make all 20 entries unique. The game title does not count as one of these entries.</li>
+              <li><strong>Choose what recipients can do.</strong> Under <strong>Sharing Options</strong>, check <strong>Edit this game</strong> to let recipients edit the game you created and shared. Uncheck <strong>Create their own Connections!</strong> if you don't want recipients to be able to create their own Games.</li>
+              <li><strong>Try your game.</strong> Click <strong class="help-action">Preview Game</strong> to play it.</li>
+            </ol>
+            <p>If you want to save work and continue editing later, click <strong class="help-action">Share Draft</strong> (or just bookmark the page). Save the link and open it later to return to your entries.</p>
+            <p>To start over click <strong class="help-action">Reset Game</strong>. You will be asked to confirm.</p>
+          </section>
+          <section aria-labelledby="playing-help-title">
+            <h3 id="playing-help-title">Playing Connections!</h3>
+            <ol class="help-steps">
+              <li><strong>Make a guess.</strong> Select four related tiles and click <strong class="help-action">Submit</strong>. A correct guess reveals the theme. You are allowed four mistakes.</li>
+              <li><strong>Revise and try again.</strong> In the preview, click <strong class="help-action">Edit</strong> to return to your entries. After making changes, click <strong class="help-action">Preview Game</strong> again.</li>
+              <li><strong>Share your game.</strong> Click <strong class="help-action">Share Game</strong> in the editor or preview, then paste the link into a message, post, text, etc. The link opens a fresh game with your sharing options.</li>
+            </ol>
+          </section>
+        </div>
+      </dialog>
+    </section>
+
+    <template id="author-group-template">
+      <fieldset class="author-group">
+        <legend></legend>
+        <label class="field">Theme <input type="text" required></label>
+        <div class="author-items">
+          <label class="field">Item 1 <input type="text" required></label>
+          <label class="field">Item 2 <input type="text" required></label>
+          <label class="field">Item 3 <input type="text" required></label>
+          <label class="field">Item 4 <input type="text" required></label>
+        </div>
+      </fieldset>
+    </template>
+
+    <div id="play-view" hidden>
+      <header>
+        <p id="play-instruction" tabindex="-1">Create four groups of four!</p>
+      </header>
+
+      <section class="play-area" aria-label="Game board">
+        <div class="notice board-toast" id="board-toast" role="status" aria-atomic="true"></div>
+        <h2 class="play-title" id="play-title" hidden></h2>
+        <div class="board" id="board"></div>
+        <div class="shuffle-labels" id="shuffle-labels" aria-hidden="true"></div>
+      </section>
+
+      <footer class="game-footer">
+        <div id="playing">
+          <p class="mistakes">
+            <span aria-hidden="true">Mistakes Remaining:</span>
+            <span class="dots" aria-hidden="true">
+              <span class="dot"></span><span class="dot"></span>
+              <span class="dot"></span><span class="dot"></span>
+            </span>
+            <span class="visually-hidden" id="mistake-count" aria-live="polite"></span>
+          </p>
+          <div class="controls game-controls">
+            <button class="action" id="shuffle" type="button">Shuffle</button>
+            <button class="action" id="deselect" type="button" disabled>Deselect All</button>
+            <button class="action" id="submit" type="button" disabled>Submit</button>
+          </div>
+        </div>
+        <div id="result" hidden>
+          <button class="action" id="restart" type="button">Play Again</button>
+        </div>
+      </footer>
+      <hr class="play-divider">
+      <div class="controls play-actions" role="group" aria-label="Game actions">
+        <button class="action" id="edit-draft" type="button" aria-label="Edit game" hidden>Edit</button>
+        <button class="action" id="copy-play" type="button">Share Game</button>
+        <button class="action" id="new-game" type="button" hidden>Create Your Own Connections!</button>
+      </div>
+      <div class="draft-link" id="play-link" hidden>
+        <label class="field">
+          Shareable link
+          <input id="play-url" type="text" readonly spellcheck="false">
+        </label>
+      </div>
+    </div>
+    <footer class="credit">By John K. Hinsdale of Princeton Junction, NJ USA</footer>
+    <div class="notice" id="feedback-toast" role="status" aria-atomic="true"></div>
+  </main>
+
+  <script>
+    const authorView = document.querySelector('#author-view');
+    const gameHelp = document.querySelector('#game-help');
+    const openGameHelp = document.querySelector('#open-game-help');
+    const authorForm = document.querySelector('#author-form');
+    const authorTitle = document.querySelector('#author-title');
+    const previewGame = authorForm.querySelector('button[type="submit"]');
+    const authorGroups = document.querySelector('#author-groups');
+    const groupTemplate = document.querySelector('#author-group-template');
+    const draftLink = document.querySelector('#draft-link');
+    const draftUrl = document.querySelector('#draft-url');
+    const feedbackToast = document.querySelector('#feedback-toast');
+    const saveDraft = document.querySelector('#save-draft');
+    const resetDraft = document.querySelector('#reset-draft');
+    const allowEdit = document.querySelector('#allow-edit');
+    const allowNewGame = document.querySelector('#allow-new-game');
+    const authorShareUrl = document.querySelector('#author-share-url');
+    const copyAuthorShare = document.querySelector('#copy-author-share');
+
+    openGameHelp.addEventListener('click', () => gameHelp.showModal());
+    gameHelp.addEventListener('click', event => {
+      if (event.target === gameHelp) gameHelp.close();
+    });
+
+    const authorFields = Array.from({ length: 4 }, (_, index) => {
+      const fragment = groupTemplate.content.cloneNode(true);
+      fragment.querySelector('legend').textContent = `Group ${index + 1}`;
+      const [theme, ...items] = fragment.querySelectorAll('input');
+      authorGroups.append(fragment);
+      return { theme, items };
+    });
+    const authorInputs = authorFields.flatMap(({ theme, items }) => [theme, ...items]);
+    const fieldErrors = authorInputs.map((field, index) => {
+      const error = document.createElement('span');
+      error.id = `entry-error-${index + 1}`;
+      error.className = 'field-error';
+      error.hidden = true;
+      field.setAttribute('aria-describedby', error.id);
+      field.after(error);
+      return error;
+    });
+    let draftRevision = 0;
+    let pageRevision = 0;
+    let authorUrlRevision = 0;
+    let authorUrlTimer;
+    const activeToasts = new Map();
+
+    function formatAuthorText(value) {
+      return value.toUpperCase().normalize('NFC')
+        .replace(/_+/g, '___')
+        .replace(/([\p{L}\p{M}\p{N}])_/gu, '$1 _')
+        .replace(/_([\p{L}\p{M}\p{N}])/gu, '_ $1')
+        .trim().replace(/\s+/g, ' ');
+    }
+
+    function formatAuthorField(field) {
+      const formatted = formatAuthorText(field.value);
+      if (formatted !== field.value) field.value = formatted;
+      return formatted;
+    }
+
+    function formatGameTitleText(value) {
+      return value.normalize('NFC').trim().replace(/\s+/g, ' ');
+    }
+
+    function formatGameTitleField(field) {
+      const formatted = formatGameTitleText(field.value);
+      if (formatted !== field.value) field.value = formatted;
+      return formatted;
+    }
+
+    function readAuthorGame(formatEntries = false) {
+      const readField = formatEntries ? formatAuthorField : field => formatAuthorText(field.value);
+      const groups = authorFields.map(({ theme, items }) => ({
+        theme: readField(theme),
+        items: items.map(readField)
+      }));
+      const title = formatEntries ? formatGameTitleField(authorTitle) : formatGameTitleText(authorTitle.value);
+      return { title, groups, editable: allowEdit.checked, allowNewGame: allowNewGame.checked };
+    }
+
+    function duplicateEntries({ groups }) {
+      const seen = new Set();
+      const duplicates = new Set();
+      for (const { theme, items } of groups) {
+        for (const value of [theme, ...items]) {
+          const entry = formatAuthorText(value);
+          if (!entry) continue;
+          if (seen.has(entry)) duplicates.add(entry);
+          seen.add(entry);
+        }
+      }
+      return duplicates;
+    }
+
+    function showDuplicateErrors(game = readAuthorGame()) {
+      const duplicates = duplicateEntries(game);
+      let firstInvalid;
+      authorInputs.forEach((field, index) => {
+        const duplicate = duplicates.has(formatAuthorText(field.value));
+        const message = duplicate ? 'Repeated entry. Use each theme and item once.' : '';
+        fieldErrors[index].textContent = message;
+        fieldErrors[index].hidden = !duplicate;
+        field.setCustomValidity(message);
+        if (duplicate) {
+          field.setAttribute('aria-invalid', 'true');
+          firstInvalid ??= field;
+        } else {
+          field.removeAttribute('aria-invalid');
+        }
+      });
+      return firstInvalid;
+    }
+
+    function validateGame(game) {
+      const { groups } = game;
+      for (const [index, { theme, items }] of groups.entries()) {
+        const number = index + 1;
+        if (!theme.trim()) throw new Error(`Enter a theme for group ${number}.`);
+
+        for (const [itemIndex, item] of items.entries()) {
+          if (!item.trim()) throw new Error(`Enter item ${itemIndex + 1} in group ${number}.`);
+        }
+      }
+      const [duplicate] = duplicateEntries(game);
+      if (duplicate) throw new Error(`“${duplicate}” is repeated. Use each theme and item once.`);
+    }
+
+    function serializeGame(game, mode, progress) {
+      const params = new URLSearchParams({
+        mode,
+        editable: game.editable ? '1' : '0',
+        allowNewGame: game.allowNewGame ? '1' : '0'
+      });
+      if (game.title) params.set('title', game.title);
+      game.groups.forEach(({ theme, items }, index) => {
+        const number = index + 1;
+        params.set(`theme${number}`, theme);
+        for (const item of items) params.append(`item${number}`, item);
+      });
+      if (progress) params.set('progress', JSON.stringify(progress));
+      return params.toString();
+    }
+
+    function deserializeGame(text) {
+      const params = new URLSearchParams(text);
+      const mode = params.get('mode');
+      if (!['e', 'v', 'p'].includes(mode)) throw new Error('Invalid game link mode.');
+      const groups = authorFields.map((_, index) => ({
+        theme: params.get(`theme${index + 1}`) ?? '',
+        items: params.getAll(`item${index + 1}`)
+      }));
+      if (groups.some(group => group.items.length !== 4)) {
+        throw new Error('The game needs four items per group.');
+      }
+      const invite = name => {
+        const flag = params.get(name);
+        if (flag !== '0' && flag !== '1') throw new Error('Invalid sharing option.');
+        return flag === '1';
+      };
+      const game = {
+        title: formatGameTitleText(params.get('title') ?? ''),
+        groups,
+        editable: invite('editable'),
+        allowNewGame: invite('allowNewGame')
+      };
+      if (mode !== 'e') validateGame(game);
+      let progress;
+      const saved = params.get('progress');
+      if (mode !== 'e' && saved) {
+        progress = JSON.parse(saved);
+        if (!Array.isArray(progress?.guesses) || !Array.isArray(progress?.order)) {
+          throw new Error('Invalid saved game.');
+        }
+      }
+      return { mode, game, progress };
+    }
+
+    function pageUrl() {
+      const url = new URL(location.href);
+      url.search = '';
+      url.hash = '';
+      return url;
+    }
+
+    function updateAddress(url) {
+      try {
+        history.replaceState(null, '', url);
+      } catch {
+        // Copyable links also work on pages where the address cannot be updated.
+      }
+    }
+
+    async function makeGameUrl(game, mode, progress) {
+      if (typeof CompressionStream === 'undefined') {
+        throw new Error('This browser cannot create compressed game links.');
+      }
+      const compressed = new Blob([serializeGame(game, mode, progress)]).stream()
+        .pipeThrough(new CompressionStream('gzip'));
+      const bytes = new Uint8Array(await new Response(compressed).arrayBuffer());
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      const url = pageUrl();
+      url.searchParams.set('p', btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''));
+      return url;
+    }
+
+    async function decodeGame(value) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('This browser cannot open compressed game links.');
+      }
+      if (!/^[a-zA-Z0-9_-]+$/.test(value)) throw new Error('Invalid game encoding.');
+      const base64 = value.replaceAll('-', '+').replaceAll('_', '/');
+      const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+      const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return deserializeGame(await new Response(decompressed).text());
+    }
+
+    function positionToast(toast, anchor) {
+      const bounds = anchor?.getBoundingClientRect();
+      const { clientWidth, clientHeight } = document.documentElement;
+      if (!bounds?.width || !bounds.height || bounds.bottom <= 0 || bounds.top >= clientHeight ||
+          bounds.right <= 0 || bounds.left >= clientWidth) {
+        toast.classList.remove('anchored');
+        toast.style.left = '';
+        toast.style.top = '';
+        return;
+      }
+
+      const gap = 8;
+      const width = toast.offsetWidth;
+      const height = toast.offsetHeight;
+      const maxLeft = clientWidth - width - gap;
+      const maxTop = clientHeight - height - gap;
+      let left = bounds.left + (bounds.width - width) / 2;
+      let top = bounds.bottom + gap;
+      if (top > maxTop) {
+        top = bounds.top + (bounds.height - height) / 2;
+        if (bounds.right + gap <= maxLeft) {
+          left = bounds.right + gap;
+        } else if (bounds.left - width - gap >= gap) {
+          left = bounds.left - width - gap;
+        } else {
+          top = bounds.top - height - gap;
+        }
+      }
+
+      toast.classList.add('anchored');
+      toast.style.left = `${Math.max(gap, Math.min(left, maxLeft))}px`;
+      toast.style.top = `${Math.max(gap, Math.min(top, maxTop))}px`;
+    }
+
+    function repositionToasts() {
+      for (const [toast, { anchor }] of activeToasts) {
+        if (anchor) positionToast(toast, anchor);
+      }
+    }
+
+    function showToast(toast, message = '', duration = 2000, anchor) {
+      clearTimeout(activeToasts.get(toast)?.timer);
+      if (toast.textContent !== message) toast.textContent = message;
+      positionToast(toast, message ? anchor : undefined);
+      if (!message) {
+        activeToasts.delete(toast);
+        return;
+      }
+      const timer = duration ? setTimeout(() => showToast(toast), duration) : undefined;
+      activeToasts.set(toast, { anchor, timer });
+    }
+
+    function clearDraftLink() {
+      draftRevision++;
+      draftLink.hidden = true;
+      showToast(feedbackToast);
+    }
+
+    function refreshAuthorLinks(updateDraft = true) {
+      const revision = ++authorUrlRevision;
+      clearTimeout(authorUrlTimer);
+      authorShareUrl.value = '';
+      copyAuthorShare.disabled = true;
+      const game = readAuthorGame();
+      try {
+        validateGame(game);
+        previewGame.disabled = false;
+      } catch {
+        previewGame.disabled = true;
+      }
+      authorUrlTimer = setTimeout(async () => {
+        if (updateDraft) {
+          try {
+            const blank = !game.editable && game.allowNewGame &&
+              game.groups.every(({ theme, items }) => !theme && items.every(item => !item));
+            const draft = blank ? pageUrl() : await makeGameUrl(game, 'e');
+            if (revision === authorUrlRevision) updateAddress(draft);
+          } catch (error) {
+            if (revision === authorUrlRevision) showToast(feedbackToast, error.message, 4500);
+          }
+        }
+        try {
+          validateGame(game);
+        } catch {
+          return;
+        }
+        try {
+          const share = await makeGameUrl(game, 'p');
+          if (revision !== authorUrlRevision) return;
+          authorShareUrl.value = share.href;
+          copyAuthorShare.disabled = false;
+        } catch (error) {
+          if (revision === authorUrlRevision) showToast(feedbackToast, error.message, 4500);
+        }
+      }, 320);
+    }
+
+    function fillAuthorForm(game) {
+      authorTitle.value = game.title ?? '';
+      allowEdit.checked = game.editable;
+      allowNewGame.checked = game.allowNewGame;
+      game.groups.forEach(({ theme, items }, index) => {
+        const fields = authorFields[index];
+        fields.theme.value = theme;
+        items.forEach((item, itemIndex) => { fields.items[itemIndex].value = item; });
+      });
+    }
+
+    function stopAuthorUpdates() {
+      authorUrlRevision++;
+      clearTimeout(authorUrlTimer);
+    }
+
+    function stopPlayUpdates() {
+      playUrlRevision++;
+      clearTimeout(playUrlTimer);
+    }
+
+    function showAuthor({ game, updateDraft = true, focus = false } = {}) {
+      pageRevision++;
+      stopPlayUpdates();
+      cancelPlayTurn();
+      playSession = null;
+      showToast(boardToast);
+      clearDraftLink();
+
+      if (game) {
+        fillAuthorForm(game);
+      } else {
+        authorForm.reset();
+        allowEdit.checked = allowEdit.defaultChecked;
+        allowNewGame.checked = allowNewGame.defaultChecked;
+      }
+      playView.hidden = true;
+      authorView.hidden = false;
+      showDuplicateErrors();
+      refreshAuthorLinks(Boolean(game && updateDraft));
+      if (focus) authorFields[0].theme.focus();
+    }
+
+    function startNewGame() {
+      updateAddress(pageUrl());
+      showAuthor({ focus: true });
+    }
+
+    function handleAuthorInput(event) {
+      if (!event.isComposing) {
+        const field = event.target;
+        if (field !== authorTitle) {
+          const { value, selectionStart, selectionEnd, selectionDirection } = field;
+          const uppercase = value.toUpperCase();
+          if (uppercase !== value) {
+            field.value = uppercase;
+            field.setSelectionRange(
+              value.slice(0, selectionStart).toUpperCase().length,
+              value.slice(0, selectionEnd).toUpperCase().length,
+              selectionDirection
+            );
+          }
+        }
+        showDuplicateErrors();
+      }
+      clearDraftLink();
+      refreshAuthorLinks();
+    }
+
+    authorForm.addEventListener('input', handleAuthorInput);
+    authorForm.addEventListener('compositionend', handleAuthorInput);
+    authorForm.addEventListener('focusout', ({ target }) => {
+      if (!target.matches('input[type="text"]')) return;
+      const before = target.value;
+      const formatted = target === authorTitle ? formatGameTitleField(target) : formatAuthorField(target);
+      if (formatted !== before) {
+        showDuplicateErrors();
+        clearDraftLink();
+        refreshAuthorLinks();
+      }
+    });
+    for (const option of [allowEdit, allowNewGame]) {
+      option.addEventListener('change', () => {
+        clearDraftLink();
+        refreshAuthorLinks();
+      });
+    }
+
+    authorForm.addEventListener('submit', event => {
+      event.preventDefault();
+      try {
+        const game = readAuthorGame(true);
+        const duplicate = showDuplicateErrors(game);
+        if (duplicate) {
+          duplicate.reportValidity();
+          return;
+        }
+        validateGame(game);
+        openPlay(game, 'v');
+        updatePlayAddress(0);
+        document.querySelector('#play-instruction').focus();
+      } catch (error) {
+        showToast(feedbackToast, error.message, 4500, event.submitter);
+      }
+    });
+
+    saveDraft.addEventListener('click', async () => {
+      const revision = draftRevision;
+      showToast(feedbackToast);
+      let url;
+      try {
+        const game = readAuthorGame(true);
+        const duplicate = showDuplicateErrors(game);
+        if (duplicate) {
+          duplicate.reportValidity();
+          return;
+        }
+        url = await makeGameUrl(game, 'e');
+      } catch (error) {
+        if (revision === draftRevision) showToast(feedbackToast, error.message, 4500, saveDraft);
+        return;
+      }
+      if (revision !== draftRevision) return;
+      updateAddress(url);
+      draftLink.hidden = true;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        if (revision === draftRevision) showToast(feedbackToast, 'Copied Link to Draft', 2000, saveDraft);
+      } catch {
+        if (revision !== draftRevision) return;
+        draftUrl.value = url.href;
+        draftLink.hidden = false;
+        draftUrl.focus();
+        draftUrl.select();
+        showToast(feedbackToast, 'Link selected. Copy it to reopen this draft later.', 4500, saveDraft);
+      }
+    });
+
+    resetDraft.addEventListener('click', () => {
+      if (window.confirm('Clear this draft and start a new game?')) {
+        startNewGame();
+      }
+    });
+
+    copyAuthorShare.addEventListener('click', async () => {
+      if (!authorShareUrl.value) return;
+      const revision = authorUrlRevision;
+      showToast(feedbackToast);
+      try {
+        await navigator.clipboard.writeText(authorShareUrl.value);
+        if (revision === authorUrlRevision) showToast(feedbackToast, 'Copied Link to Game', 2000, copyAuthorShare);
+      } catch {
+        if (revision !== authorUrlRevision) return;
+        authorShareUrl.focus();
+        authorShareUrl.select();
+        showToast(feedbackToast, 'Link selected. Copy it to share the game.', 4500, copyAuthorShare);
+      }
+    });
+
+    async function openPage() {
+      const url = new URL(location.href);
+      const revision = ++pageRevision;
+      stopAuthorUpdates();
+      stopPlayUpdates();
+      cancelPlayTurn();
+      if (!url.searchParams.has('p')) {
+        showAuthor();
+        return;
+      }
+      try {
+        const { mode, game, progress } = await decodeGame(url.searchParams.get('p'));
+        if (revision !== pageRevision || url.href !== location.href) return;
+        if (mode === 'e') {
+          showAuthor({ game, updateDraft: false });
+        } else {
+          openPlay(game, mode, progress);
+        }
+      } catch (error) {
+        if (revision === pageRevision && url.href === location.href) {
+          showAuthor();
+          showToast(feedbackToast, `Could not open the game. ${error.message}`, 4500);
+        }
+      }
+    }
+
+    const board = document.querySelector('#board');
+    const shuffleLabels = document.querySelector('#shuffle-labels');
+    const boardToast = document.querySelector('#board-toast');
+    const playTitle = document.querySelector('#play-title');
+    const dots = document.querySelectorAll('.dot');
+    const mistakeCount = document.querySelector('#mistake-count');
+    const shuffle = document.querySelector('#shuffle');
+    const deselect = document.querySelector('#deselect');
+    const submit = document.querySelector('#submit');
+    const playing = document.querySelector('#playing');
+    const result = document.querySelector('#result');
+    const restart = document.querySelector('#restart');
+    const playView = document.querySelector('#play-view');
+    const editDraft = document.querySelector('#edit-draft');
+    const copyPlay = document.querySelector('#copy-play');
+    const playLink = document.querySelector('#play-link');
+    const playUrl = document.querySelector('#play-url');
+    const newGame = document.querySelector('#new-game');
+
+    const selected = new Set();
+    const guesses = new Set();
+    const solved = new Set();
+    const runningAnimations = new Set();
+    const tapFeedbackTimers = new WeakMap();
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let groups = [];
+    let playSession;
+    let playTurn;
+    let needsSelectionChange = false;
+    let playUrlRevision = 0;
+    let playUrlTimer;
+    let mistakesRemaining;
+
+    function openPlay(game, mode, progress) {
+      pageRevision++;
+      stopAuthorUpdates();
+      stopPlayUpdates();
+      if (gameHelp.open) gameHelp.close();
+      clearDraftLink();
+      playLink.hidden = true;
+      playTitle.textContent = game.title ? `“${game.title}”` : '';
+      playTitle.hidden = !game.title;
+      const colors = ['yellow', 'green', 'blue', 'purple'];
+      playSession = { game, mode };
+      groups = game.groups.map(({ theme, items }, index) => ({
+        title: theme,
+        words: items,
+        color: colors[index]
+      }));
+      startGame();
+      if (progress) restoreGame(progress);
+      authorView.hidden = true;
+      playView.hidden = false;
+
+      editDraft.hidden = mode !== 'v' && !game.editable;
+      newGame.hidden = mode !== 'v' && !game.allowNewGame;
+    }
+
+    newGame.addEventListener('click', startNewGame);
+
+    editDraft.addEventListener('click', () => {
+      showAuthor({ game: playSession.game, focus: true });
+    });
+
+    copyPlay.addEventListener('click', async () => {
+      const session = playSession;
+      showToast(feedbackToast);
+      try {
+        const url = await makeGameUrl(session.game, 'p');
+        if (session !== playSession) return;
+        playUrl.value = url.href;
+      } catch (error) {
+        if (session === playSession) showToast(feedbackToast, error.message, 4500, copyPlay);
+        return;
+      }
+      playLink.hidden = true;
+      try {
+        await navigator.clipboard.writeText(playUrl.value);
+        if (session === playSession) showToast(feedbackToast, 'Copied Link to Game', 2000, copyPlay);
+      } catch {
+        if (session !== playSession) return;
+        playLink.hidden = false;
+        playUrl.focus();
+        playUrl.select();
+        showToast(feedbackToast, 'Link selected. Copy it to share the game.', 4500, copyPlay);
+      }
+    });
+
+    function updatePlayAddress(delay = 180, order = tilesOnBoard().map(tile => tile.textContent)) {
+      const revision = ++playUrlRevision;
+      clearTimeout(playUrlTimer);
+      const progress = {
+        guesses: Array.from(guesses, guess => JSON.parse(guess)),
+        order
+      };
+      playUrlTimer = setTimeout(async () => {
+        try {
+          const url = await makeGameUrl(playSession.game, playSession.mode, progress);
+          if (revision === playUrlRevision) updateAddress(url);
+        } catch (error) {
+          if (revision === playUrlRevision) showToast(feedbackToast, error.message, 4500);
+        }
+      }, delay);
+    }
+
+    function tilesOnBoard() {
+      return Array.from(board.querySelectorAll('.tile'));
+    }
+
+    function updateControls() {
+      for (const tile of tilesOnBoard()) {
+        tile.setAttribute('aria-pressed', String(selected.has(tile)));
+      }
+      shuffle.disabled = Boolean(playTurn);
+      deselect.disabled = Boolean(playTurn) || selected.size === 0;
+      submit.disabled = Boolean(playTurn) || selected.size !== 4 || needsSelectionChange;
+      const displayedMistakes = playTurn?.displayedMistakes ?? mistakesRemaining;
+      for (const [index, dot] of dots.entries()) {
+        dot.classList.toggle('spent', index >= displayedMistakes);
+      }
+      const countLabel = `Mistakes Remaining: ${displayedMistakes}`;
+      if (mistakeCount.textContent !== countLabel) mistakeCount.textContent = countLabel;
+    }
+
+    function cancelPlayTurn() {
+      playTurn = null;
+      for (const motion of runningAnimations) motion.cancel();
+      runningAnimations.clear();
+    }
+
+    function animateBoardElement(element, frames, timing) {
+      if (reducedMotion.matches || !element.animate) return Promise.resolve();
+      const motion = element.animate(frames, timing);
+      runningAnimations.add(motion);
+      return motion.finished.catch(() => {}).finally(() => runningAnimations.delete(motion));
+    }
+
+    function animateTileJumps(tiles) {
+      const jumpHeight = 13;
+      const jumpDuration = 320;
+      const jumpStagger = 75;
+      return Promise.all(tiles.map((tile, index) => animateBoardElement(tile, [
+        { transform: 'translateY(0)' },
+        { transform: `translateY(-${jumpHeight}px)` },
+        { transform: 'translateY(0)' }
+      ], { duration: jumpDuration, delay: index * jumpStagger, easing: 'ease-in-out' })));
+    }
+
+    async function animateWrongGuess(tiles, turn) {
+      const removeMistakeDot = () => {
+        turn.displayedMistakes = mistakesRemaining;
+        updateControls();
+      };
+      if (reducedMotion.matches || !board.animate) {
+        removeMistakeDot();
+        return;
+      }
+
+      await animateTileJumps(tiles);
+      if (turn !== playTurn) return;
+
+      const wigglePause = 400;
+      const wiggleColorFade = 70;
+      const wait = duration => new Promise(resolve => setTimeout(resolve, duration));
+      await wait(wigglePause);
+      if (turn !== playTurn) return;
+
+      for (const tile of tiles) {
+        tile.style.setProperty('--tile-color-duration', `${wiggleColorFade}ms`);
+        tile.classList.add('wrong-guess');
+      }
+      try {
+        const wiggleDisplacement = 5;
+        const wiggleCycleDuration = 260;
+        const wiggleCycles = 2;
+        const wiggleFrames = [
+          { transform: 'translateX(0)', easing: 'ease-in-out' },
+          { transform: `translateX(-${wiggleDisplacement}px)`, offset: .25, easing: 'ease-in-out' },
+          { transform: `translateX(${wiggleDisplacement}px)`, offset: .75, easing: 'ease-in-out' },
+          { transform: 'translateX(0)' }
+        ];
+        const wiggleTiming = { duration: wiggleCycleDuration, iterations: wiggleCycles };
+        await Promise.all(tiles.map(tile => animateBoardElement(tile, wiggleFrames, wiggleTiming)));
+        if (turn === playTurn) {
+          removeMistakeDot();
+          await wait(wigglePause);
+        }
+      } finally {
+        for (const tile of tiles) tile.classList.remove('wrong-guess');
+        if (turn === playTurn && !reducedMotion.matches) await wait(wiggleColorFade);
+        for (const tile of tiles) tile.style.removeProperty('--tile-color-duration');
+      }
+    }
+
+    function shuffled(items) {
+      const order = [...items];
+      for (let index = order.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [order[index], order[other]] = [order[other], order[index]];
+      }
+      if (order.length > 1 && order.every((item, index) => item === items[index])) {
+        order.push(order.shift());
+      }
+      return order;
+    }
+
+    // Keep individual words whole; phrases can still wrap at spaces.
+    const tileTextMeasure = document.createElement('canvas').getContext('2d');
+    function fitTileWords() {
+      for (const tile of tilesOnBoard()) {
+        tile.style.removeProperty('font-size');
+        const style = getComputedStyle(tile);
+        const available = tile.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        if (available <= 0) continue;
+        tileTextMeasure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const longest = Math.max(...tile.textContent.split(/\s+/).map(word => tileTextMeasure.measureText(word).width));
+        if (longest > available) {
+          tile.style.fontSize = `${parseFloat(style.fontSize) * (available - 1) / longest}px`;
+        }
+      }
+    }
+    new ResizeObserver(fitTileWords).observe(board);
+
+    function startGame() {
+      cancelPlayTurn();
+      needsSelectionChange = false;
+      selected.clear();
+      guesses.clear();
+      solved.clear();
+      mistakesRemaining = dots.length;
+      showToast(boardToast);
+
+      const words = shuffled(groups.flatMap(group => group.words));
+      const tiles = words.map(word => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'tile';
+        const label = document.createElement('span');
+        label.textContent = word;
+        tile.append(label);
+        return tile;
+      });
+      board.replaceChildren(...tiles);
+      result.hidden = true;
+      playing.hidden = false;
+      fitTileWords();
+      updateControls();
+    }
+
+    function restoreGame(progress) {
+      for (const guess of progress.guesses) {
+        if (playing.hidden) break;
+        if (!Array.isArray(guess) || guess.length !== 4 || new Set(guess).size !== 4) continue;
+        const available = tilesOnBoard().map(tile => tile.textContent);
+        if (!guess.every(word => available.includes(word))) continue;
+        const outcome = gradeGuess(guess);
+        if (!outcome) continue;
+        for (const group of outcome.groups) reveal(group);
+        if (outcome.result) finishGame(outcome, false);
+      }
+      const tiles = new Map(tilesOnBoard().map(tile => [tile.textContent, tile]));
+      const order = new Set(progress.order);
+      if (order.size === tiles.size && [...order].every(word => tiles.has(word))) {
+        board.append(...Array.from(order, word => tiles.get(word)));
+      }
+      updateControls();
+    }
+
+    function reveal(group) {
+      const groupTiles = tilesOnBoard().filter(tile => group.words.includes(tile.textContent));
+      const card = document.createElement('div');
+      card.className = `group ${group.color}`;
+      const title = document.createElement('h2');
+      title.textContent = group.title;
+      const words = document.createElement('p');
+      words.textContent = group.words.join(', ');
+      card.append(title, words);
+      board.insertBefore(card, board.children[solved.size] ?? null);
+      for (const tile of groupTiles) tile.remove();
+      solved.add(group);
+      selected.clear();
+      updateControls();
+      return card;
+    }
+
+    async function animateReveal(group, turn) {
+      if (reducedMotion.matches || !board.animate) {
+        reveal(group);
+        return;
+      }
+
+      const tiles = tilesOnBoard();
+      const before = tiles.map(tile => tile.getBoundingClientRect());
+      const row = document.createDocumentFragment();
+      selected.clear();
+      for (const tile of tiles) {
+        if (!group.words.includes(tile.textContent)) continue;
+        selected.add(tile);
+        row.append(tile);
+      }
+      board.insertBefore(row, board.children[solved.size] ?? null);
+      updateControls();
+
+      // The grid holds the destination layout while the tiles move from their old positions.
+      const after = tiles.map(tile => tile.getBoundingClientRect());
+      await Promise.all(tiles.map((tile, index) => {
+        const x = before[index].left - after[index].left;
+        const y = before[index].top - after[index].top;
+        if (!x && !y) return undefined;
+        return animateBoardElement(tile, [
+          { transform: `translate(${x}px, ${y}px)` },
+          { transform: 'translate(0, 0)' }
+        ], { duration: 850, easing: 'ease-in-out' });
+      }));
+      if (turn !== playTurn) return;
+      const card = reveal(group);
+      await animateBoardElement(card, [{ opacity: .55 }, { opacity: 1 }], { duration: 240 });
+      if (turn !== playTurn) return;
+      const swellScale = 1.17;
+      const widthScale = Math.min(swellScale, document.documentElement.clientWidth / card.getBoundingClientRect().width);
+      await animateBoardElement(card, [
+        { transform: 'scale(1)', easing: 'ease-out' },
+        { transform: `scale(${widthScale}, ${swellScale})`, offset: .45, easing: 'ease-in-out' },
+        { transform: 'scale(1)' }
+      ], { duration: 330 });
+    }
+
+    function finishGame(outcome, announce) {
+      const moveFocus = announce &&
+        (playing.contains(document.activeElement) || document.activeElement === document.body);
+      playing.hidden = true;
+      result.hidden = false;
+      showToast(boardToast, outcome.result, outcome.correct ? 4500 : 2000);
+      if (moveFocus) restart.focus({ preventScroll: true });
+    }
+
+    function flashTapFeedback(button) {
+      clearTimeout(tapFeedbackTimers.get(button));
+      button.classList.add('tap-feedback');
+      tapFeedbackTimers.set(button, setTimeout(() => {
+        button.classList.remove('tap-feedback');
+        tapFeedbackTimers.delete(button);
+      }, 200));
+    }
+
+    board.addEventListener('click', event => {
+      const tile = event.target.closest('.tile');
+      if (playTurn || !tile) return;
+      if (selected.has(tile)) {
+        selected.delete(tile);
+      } else if (selected.size < 4) {
+        selected.add(tile);
+      } else {
+        flashTapFeedback(tile);
+        return;
+      }
+      needsSelectionChange = false;
+      updateControls();
+    });
+
+    function captureTileLabels(tiles) {
+      const origin = shuffleLabels.getBoundingClientRect();
+      return tiles.map(tile => {
+        const bounds = tile.getBoundingClientRect();
+        const style = getComputedStyle(tile);
+        const label = tile.firstElementChild.cloneNode(true);
+        label.className = 'shuffle-label';
+        Object.assign(label.style, {
+          left: `${bounds.left - origin.left}px`,
+          top: `${bounds.top - origin.top}px`,
+          width: `${bounds.width}px`,
+          height: `${bounds.height}px`,
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          lineHeight: style.lineHeight,
+          color: style.color
+        });
+        return label;
+      });
+    }
+
+    shuffle.addEventListener('click', async () => {
+      if (playTurn) return;
+      flashTapFeedback(shuffle);
+      const tiles = tilesOnBoard();
+      const order = shuffled(tiles);
+      const outgoing = !reducedMotion.matches && board.animate ? captureTileLabels(tiles) : [];
+      const turn = {};
+      playTurn = turn;
+      try {
+        const focused = document.activeElement;
+        board.append(...order);
+        if (tiles.includes(focused) && document.activeElement !== focused) {
+          focused.focus({ preventScroll: true });
+        }
+        updatePlayAddress();
+
+        if (outgoing.length) {
+          const fadeOut = 100;
+          shuffleLabels.replaceChildren(...outgoing);
+          await Promise.all([
+            ...outgoing.map(label => animateBoardElement(label,
+              [{ opacity: 1 }, { opacity: 0 }], { duration: fadeOut, easing: 'ease-in' })),
+            ...tiles.map(tile => animateBoardElement(tile.firstElementChild,
+              [{ opacity: 0 }, { opacity: 1 }],
+              { duration: 150, delay: fadeOut, fill: 'backwards', easing: 'ease-out' }))
+          ]);
+        }
+      } finally {
+        for (const label of outgoing) label.remove();
+        if (turn === playTurn) playTurn = null;
+      }
+    });
+
+    deselect.addEventListener('click', () => {
+      if (playTurn) return;
+      flashTapFeedback(deselect);
+      selected.clear();
+      needsSelectionChange = false;
+      updateControls();
+      tilesOnBoard()[0]?.focus({ preventScroll: true });
+    });
+
+    function gradeGuess(words) {
+      const guess = JSON.stringify([...words].sort());
+      if (guesses.has(guess)) return null;
+
+      guesses.add(guess);
+      const remaining = groups.filter(group => !solved.has(group));
+      const match = remaining.find(group => group.words.every(word => words.includes(word)));
+      if (match) {
+        return {
+          correct: true, groups: [match],
+          result: remaining.length === 1 ? 'Well Done' : ''
+        };
+      }
+
+      mistakesRemaining--;
+      const oneAway = remaining.some(group => group.words.filter(word => words.includes(word)).length === 3);
+      const exhausted = mistakesRemaining === 0;
+      return {
+        correct: false, groups: exhausted ? remaining : [],
+        notice: oneAway ? 'One away...' : '',
+        result: exhausted ? 'Next Time' : ''
+      };
+    }
+
+    submit.addEventListener('click', async () => {
+      if (playTurn || submit.disabled) return;
+      const tiles = tilesOnBoard().filter(tile => selected.has(tile));
+      const turn = { displayedMistakes: mistakesRemaining };
+      showToast(boardToast);
+      const outcome = gradeGuess(tiles.map(tile => tile.textContent));
+      if (!outcome) {
+        showToast(boardToast, 'Already guessed');
+        return;
+      }
+
+      const restoreFocus = document.activeElement === submit || selected.has(document.activeElement);
+      needsSelectionChange = !outcome.correct;
+      playTurn = turn;
+      updateControls();
+      const removed = new Set(outcome.groups.flatMap(group => group.words));
+      const nextOrder = tilesOnBoard().map(tile => tile.textContent).filter(word => !removed.has(word));
+      updatePlayAddress(0, nextOrder);
+      try {
+        if (outcome.correct) {
+          await animateTileJumps(tiles);
+        } else {
+          if (outcome.result) {
+            showToast(boardToast, outcome.result, 0);
+          } else {
+            showToast(boardToast, outcome.notice);
+          }
+          await animateWrongGuess(tiles, turn);
+        }
+        if (turn !== playTurn) return;
+
+        for (const [index, group] of outcome.groups.entries()) {
+          if (index && !reducedMotion.matches) await new Promise(resolve => setTimeout(resolve, 500));
+          if (turn !== playTurn) return;
+          await animateReveal(group, turn);
+          if (turn !== playTurn) return;
+        }
+
+        if (outcome.result) {
+          finishGame(outcome, true);
+        }
+      } finally {
+        if (turn === playTurn) {
+          playTurn = null;
+          updateControls();
+          const focusLost = document.activeElement === document.body || document.activeElement === submit;
+          if (restoreFocus && focusLost && !outcome.result) {
+            const destination = outcome.correct ? tilesOnBoard()[0] : tiles[0];
+            destination.focus({ preventScroll: true });
+          }
+        }
+      }
+    });
+
+    restart.addEventListener('click', () => {
+      showToast(feedbackToast);
+      startGame();
+      updatePlayAddress();
+      tilesOnBoard()[0].focus({ preventScroll: true });
+    });
+
+    window.addEventListener('popstate', openPage);
+    window.addEventListener('resize', repositionToasts);
+    window.addEventListener('scroll', repositionToasts, { capture: true, passive: true });
+    openPage();
+  </script>
+</body>
+</html>
